@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DueStelle: sneaker e vestiti disponibili</title>
+<meta name="description" content="Il catalogo DueStelle. Scegli la taglia, guarda cosa c'è e scrivi.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lato="tutto">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="stelle" viewBox="55 62 1200 1000"><path d="M315 70 443 370 750 202 432 602 316 355 218 778 340 623 588 708 627 802 355 695 85 1035 180 628 62 580 213 497Z"/><path d="M806 76 953 367 1248 178 957 600 827 358 755 787 866 626 1120 694 1165 785 887 697 640 1053 708 640 585 603 735 510Z"/></symbol></svg>
+<a class="salta" href="#catalogo">Vai al catalogo</a>
+
+<header class="testa">
+  <a class="marchio" href="#" id="home" aria-label="DueStelle, torna all'inizio"><svg><use href="#stelle"/></svg><span>DueStelle</span></a>
+  <div class="lati" role="group" aria-label="Scegli il negozio">
+    <button data-vai="tutto" aria-pressed="true">Tutto</button>
+    <button data-vai="archive" aria-pressed="false">Archive</button>
+    <button data-vai="resell" aria-pressed="false">Resell</button>
+  </div>
+  <button class="apri-lista" id="apri-lista">Lista <b id="n-lista">0</b></button>
+</header>
+
+<main>
+  <section class="apertura">
+    <svg class="stellone" aria-hidden="true"><use href="#stelle"/></svg>
+    <h1>Che numero porti?</h1>
+    <div class="numeri" id="numeri" role="group" aria-label="Taglie disponibili"></div>
+    <p class="lato-info" id="lato-info"></p>
+  </section>
+
+  <section id="catalogo" aria-label="Catalogo">
+    <div class="filtri">
+      <input id="cerca" type="search" placeholder="Cerca un modello" aria-label="Cerca un modello">
+      <select id="tipo" aria-label="Tipo"><option value="">Tutti i tipi</option><option value="scarpe">Scarpe</option><option value="abbigliamento">Abbigliamento</option><option value="accessori">Borse e accessori</option></select>
+      <select id="marca" aria-label="Marca"></select>
+      <select id="stato" aria-label="Condizioni"><option value="">Nuovo e usato</option><option value="nuovo">Solo nuovo</option><option value="usato">Solo usato</option></select>
+      <select id="ordine" aria-label="Ordina"><option value="">Ordine del negozio</option><option value="su">Prezzo dal più basso</option><option value="giu">Prezzo dal più alto</option></select>
+    </div>
+    <div class="esito"><p id="esito" aria-live="polite"></p><button id="azzera" hidden>Togli i filtri</button></div>
+    <div class="griglia" id="griglia"></div>
+    <div class="vuoto" id="vuoto" hidden><p>Con questi filtri non c'è niente.</p><button class="azione" id="avvisami">Chiedi se arriva</button></div>
+  </section>
+
+  <section class="come">
+    <h2>Come si compra</h2>
+    <ol>
+      <li><b>Scegli</b> Tocca un articolo, oppure mettine più di uno nella lista.</li>
+      <li><b>Scrivi</b> Il messaggio è già pronto con modello, taglia e prezzo.</li>
+      <li><b>Ricevi</b> Spedizione in tutto il mondo, oppure ritiro a mano: Archive a Bergamo, Resell a Milano.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <svg aria-hidden="true"><use href="#stelle"/></svg>
+  <p>Prodotti autentici al 100%. Compra, vendi, scambia.</p>
+  <p><a href="https://www.instagram.com/duestelle_archive/" target="_blank" rel="noopener">@duestelle_archive</a> <a href="https://www.instagram.com/duestelle_resell/" target="_blank" rel="noopener">@duestelle_resell</a></p>
+  <p class="nota">Anteprima dimostrativa. Prezzi e disponibilità presi dalle storie in evidenza, da confermare.</p>
+</footer>
+
+<dialog id="scheda" aria-labelledby="scheda-nome"><div id="scheda-dentro"></div></dialog>
+<dialog id="lista" aria-labelledby="lista-titolo"><div id="lista-dentro"></div></dialog>
+<div id="avviso" role="status"></div>
+<script src="prodotti.js"></script>
+<script src="modifiche.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

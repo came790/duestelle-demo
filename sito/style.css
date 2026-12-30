@@ -1,0 +1,112 @@
+/* Due account, due facce: Archive è nero, Resell è bianco (come i loro loghi). */
+:root{--fondo:#000;--testo:#fff;--tenue:#a3a3a3;--campo:#1c1c1c;--ok:#25c05a}
+body[data-lato=resell]{--fondo:#fff;--testo:#000;--tenue:#5e5e5e;--campo:#efefef;--ok:#0b7a33}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:63px}
+body{margin:0;background:var(--fondo);color:var(--testo);font:400 16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;transition:background .35s,color .35s;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+[hidden]{display:none!important}
+.salta{position:absolute;left:-999px}.salta:focus{left:12px;top:12px;z-index:20;background:var(--fondo);padding:8px}
+h1,h2,.sticker,.numeri button{font-weight:900;font-style:italic;font-stretch:125%}
+
+.testa{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:64px;padding:0 24px;background:var(--fondo);transition:background .35s}
+.marchio{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:18px;margin-right:auto}
+.marchio svg{width:40px;height:34px;fill:currentColor}
+.lati{display:flex;background:var(--campo);border-radius:99px;padding:3px}
+.lati button{padding:7px 16px;border-radius:99px;font-weight:600;font-size:15px}
+.lati [aria-pressed=true]{background:var(--testo);color:var(--fondo)}
+.apri-lista{font-weight:600;font-size:15px;min-height:44px;margin-left:8px;white-space:nowrap}
+.apri-lista b{display:inline-block;min-width:24px;padding:0 6px;border-radius:99px;background:var(--campo);text-align:center}
+
+.apertura{position:relative;overflow:hidden;padding:clamp(32px,4.5vw,64px) 24px clamp(24px,3vw,40px)}
+.stellone{position:absolute;fill:currentColor;width:min(44vw,640px);aspect-ratio:1.2;right:-6vw;top:50%;transform:translateY(-50%);opacity:.13;pointer-events:none}
+h1{position:relative;font-size:clamp(46px,7.4vw,120px);line-height:.92;letter-spacing:-.035em;margin:0 0 clamp(24px,4vw,48px);max-width:12ch}
+.numeri{position:relative;display:flex;flex-wrap:wrap;gap:6px 8px;max-width:900px}
+.numeri button{font-size:clamp(20px,2.4vw,30px);line-height:1;min-width:56px;min-height:48px;padding:8px 14px;border-radius:12px;background:var(--campo)}
+.numeri button:hover{background:color-mix(in srgb,var(--testo) 22%,var(--fondo))}
+.numeri button[aria-pressed=true]{background:var(--testo);color:var(--fondo)}
+.numeri i{flex-basis:100%;height:0}
+.lato-info{position:relative;margin:22px 0 0;color:var(--tenue);max-width:56ch}
+
+.filtri{position:sticky;top:64px;z-index:9;display:flex;gap:8px;padding:10px 24px;background:var(--fondo);transition:background .35s;overflow-x:auto;scrollbar-width:none}
+.filtri input,.filtri select{height:44px;border:0;border-radius:10px;background:var(--campo);padding:0 14px;font-size:16px;flex:none}
+.filtri input{flex:1 1 200px;min-width:170px}
+.filtri input::placeholder{color:var(--tenue)}
+.filtri option{color:#000;background:#fff}
+.esito{display:flex;gap:16px;align-items:center;padding:8px 24px 14px;min-height:48px}
+.esito p{margin:0;font-weight:600}
+.esito button{text-decoration:underline;text-underline-offset:3px;min-height:32px}
+
+.griglia{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 2px}
+.pezzo{position:relative;min-width:0}
+.pezzo .apri{display:block;width:100%;text-align:left}
+.pezzo .foto{position:relative;display:block;aspect-ratio:1;background:var(--campo);overflow:hidden}
+.pezzo img{display:block;width:100%;height:100%;object-fit:cover}
+.sticker{display:flex;flex-direction:column;align-items:flex-start;color:#fff;line-height:1.1;letter-spacing:-.01em}
+.sticker span{background:#000;padding:5px 11px;border-radius:9px;white-space:nowrap}
+.sticker span+span{margin-top:-3px}
+.pezzo .sticker{position:absolute;left:12px;bottom:12px;font-size:clamp(15px,1.45vw,20px)}
+.didascalia{display:block;padding:10px 14px 0}
+.didascalia b{display:block;font-weight:600;line-height:1.3}
+.didascalia small{display:block;font-size:14px;color:var(--tenue);margin-top:2px}
+.salva{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center}
+.salva svg{width:30px;height:26px;fill:rgba(0,0,0,.45);stroke:#fff;stroke-width:60;stroke-linejoin:round;paint-order:stroke;overflow:visible}
+.salva[aria-pressed=true] svg{fill:#fff;stroke:#000}
+.venduto img{filter:grayscale(1) opacity(.45)}
+.vuoto{padding:40px 24px 60px}.vuoto p{font-size:20px;margin:0 0 16px}
+
+.azione{display:inline-block;background:var(--testo);color:var(--fondo);font-weight:700;padding:14px 22px;border-radius:12px;min-height:50px;text-align:center}
+.come{padding:clamp(72px,10vw,140px) 24px 72px}
+h2{font-size:clamp(30px,4.6vw,64px);line-height:1;letter-spacing:-.03em;margin:0 0 32px}
+.come ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.come li{max-width:34ch;color:var(--tenue)}
+.come li b{display:block;color:var(--testo);font-size:21px;margin-bottom:4px}
+footer{padding:32px 24px 48px;border-top:1px solid var(--campo)}
+footer svg{width:64px;height:54px;fill:currentColor}
+footer p{margin:10px 0 0}footer a{margin-right:16px}
+.nota{color:var(--tenue);font-size:14px}
+
+dialog{color:var(--testo);background:var(--fondo);border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);max-width:none;overflow-y:auto}
+dialog[open]{animation:entra .28s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+body[data-lato=tutto] dialog,body[data-lato=archive] dialog{border-left:1px solid #2a2a2a}
+@keyframes entra{from{transform:translateX(60px);opacity:0}}
+.chiudi{position:absolute;right:12px;top:12px;z-index:2;background:#000;color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.foto-fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px}
+.foto-fila img{width:100%;flex:none;aspect-ratio:1;object-fit:cover;scroll-snap-align:start;display:block}
+.foto-fila.piu img{width:88%}
+.scheda-testo{padding:20px 24px 28px}
+.scheda-testo h2,#lista h2{font-size:30px;line-height:1.05;margin:0 0 4px}
+.scheda-marca{margin:0 0 16px;color:var(--tenue)}
+.scheda-prezzo{font-size:28px;font-weight:800;margin:0 0 16px}
+.scheda-prezzo small{font-size:16px;font-weight:400;color:var(--tenue);margin-left:8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px}
+dt{color:var(--tenue)}dd{margin:0;font-weight:600}
+.messaggio{display:block;width:100%;min-height:104px;resize:vertical;border:0;border-radius:14px;padding:14px 16px;background:var(--campo);color:inherit;font:inherit;margin:6px 0 12px}
+.bottoni{display:grid;gap:8px}
+.bottoni .azione{width:100%;text-decoration:none}
+.bottoni .sec{background:var(--campo);color:var(--testo)}
+.aiuto{font-size:14px;color:var(--tenue);margin:10px 0 0}
+#lista-dentro{padding:24px}
+.riga{display:flex;gap:14px;align-items:center;padding:10px 0}
+.riga img{width:72px;height:72px;object-fit:cover}
+.riga div{flex:1}.riga small{display:block;color:var(--tenue)}
+.riga button{text-decoration:underline;min-height:44px}
+#avviso{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#000;color:#fff;border:1px solid #444;padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:50;max-width:92vw}
+#avviso.su{transform:translate(-50%,0)}
+
+@media(max-width:1000px){.griglia{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+  .testa{padding:0 14px;gap:8px;height:58px}.marchio span{display:none}
+  .lati button{padding:7px 12px}
+  .apertura{padding-left:16px;padding-right:16px}.stellone{width:105vw;right:-38vw;top:38%}
+  .numeri button{min-width:52px;padding:8px 11px}
+  .filtri{top:58px;padding:8px 16px}.esito{padding-left:16px;padding-right:16px}
+  .griglia{grid-template-columns:repeat(2,1fr);gap:22px 2px}
+  .didascalia{padding:8px 10px 0 12px;font-size:15px}.pezzo .sticker{left:8px;bottom:8px}
+  .come{padding-left:16px;padding-right:16px}.come ol{grid-template-columns:1fr;gap:20px}footer{padding-left:16px;padding-right:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
