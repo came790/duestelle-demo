@@ -39,16 +39,26 @@ function leggi() {
   const [dove, q] = location.hash.replace(/^#\/?/, "").split("?"), u = new URLSearchParams(q);
   v = {catalogo: dove === "catalogo"};
   for (const c of CAMPI) v[c] = u.get(c) || "";
+  // Un indirizzo scritto male non deve bloccare la pagina: i valori che non esistono si ignorano
+  const valido = {lato: x => Object.hasOwn(LATI, x), tipo: x => Object.hasOwn(TIPI, x), marca: x => PRODOTTI.some(p => p.marca === x),
+    taglia: x => /^(\d{2}(\.5)?|X{0,2}[SL]|M)$/.test(x), stato: x => ["nuovo", "usato"].includes(x), ordine: x => ["su", "giu"].includes(x)};
+  for (const c in valido) if (v[c] && !valido[c](v[c])) v[c] = "";
 }
-const indirizzo = s => { const u = new URLSearchParams(); for (const c of CAMPI) if (s[c]) u.set(c, s[c]); return "#/catalogo" + (u.size ? "?" + u : ""); };
+const indirizzo = s => { const u = new URLSearchParams(); for (const c of CAMPI) if (s[c]) u.set(c, s[c]); const q = u.toString(); return "#/catalogo" + (q ? "?" + q : ""); };
 function cambia(s) { Object.assign(v, s); history.replaceState(history.state, "", indirizzo(v)); qui = location.hash; disegna(); }
 
 /* ---------- Filtri ---------- */
 const perLato = l => PRODOTTI.filter(p => !l || p.lato === l);
+const semplice = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/(\d),(\d)/g, "$1.$2");
+// Un numero cercato deve essere preciso: "jordan 4" trova le Jordan 4, non tutte le Jordan taglia 44
+function corrisponde(p, parole) {
+  const testo = semplice(`${titolo(p)} ${p.marca} ${TIPI[p.tipo]} ${LATI[p.lato][0]} ${p.taglia || ""}`), pezzi = testo.split(/[^a-z0-9.]+/).concat(p.numeri.map(n => semplice(String(n)))), unito = testo.replace(/\s+/g, "");
+  return parole.every(w => /^(\d+(\.\d+)?|x{0,2}[sl]|m)$/.test(w) ? pezzi.includes(w) : testo.includes(w) || unito.includes(w));
+}
 function filtrati(s = v) {
-  const parole = s.cerca.toLowerCase().split(/\s+/).filter(Boolean);
+  const parole = semplice(s.cerca).split(/\s+/).filter(Boolean);
   const r = perLato(s.lato).filter(p => (!s.taglia || p.numeri.map(String).includes(s.taglia)) && (!s.tipo || p.tipo === s.tipo) && (!s.marca || p.marca === s.marca)
-    && (!s.stato || (p.cond && nuovo(p) === (s.stato === "nuovo"))) && parole.every(w => `${titolo(p)} ${p.marca} ${p.taglia || ""}`.toLowerCase().includes(w)));
+    && (!s.stato || (p.cond && nuovo(p) === (s.stato === "nuovo"))) && corrisponde(p, parole));
   if (!s.ordine) r.sort((a, b) => debole(a) - debole(b)); // in evidenza: prima gli articoli con una bella foto
   if (s.ordine) r.sort((a, b) => !a.prezzo ? 1 : !b.prezzo ? -1 : s.ordine === "su" ? a.prezzo - b.prezzo : b.prezzo - a.prezzo);
   return r.sort((a, b) => !!a.venduto - !!b.venduto); // i venduti sempre in fondo
@@ -77,14 +87,52 @@ function fila(nome, scelta, dove, presto) {
   return `<section class="blocco largo-max"><div class="capo-fila"><h2>${nome}</h2><a href="${indirizzo(dove)}" aria-label="Vedi tutto: ${nome}">Vedi tutto</a></div><div class="fila">${belle.map((p, i) => carta(p, presto && i < 3)).join("")}</div></section>`;
 }
 
-// L'articolo grande in apertura: il primo di questi ancora disponibile, altrimenti il primo del catalogo
-const IN_APERTURA = ["a01", "a30"];
+/* ---------- La ruota delle taglie, in apertura ---------- */
+const inTaglia = n => PRODOTTI.filter(p => !p.venduto && p.numeri.map(String).includes(n));
+const quanti = n => n === 1 ? "1 articolo" : `${n} articoli`;
+const gruppi = () => { const t = taglie(); return {scarpe: t.filter(n => /^\d/.test(n)), vestiti: t.filter(n => !/^\d/.test(n))}; };
+const piuFornita = t => t.reduce((a, b) => inTaglia(b).length > inTaglia(a).length ? b : a, t[0]); // la ruota parte da qui
+const RUOTA = `<div class="apertura nero"><h1 class="forte">Che numero porti?</h1>
+  <div class="interruttore" role="group" aria-label="Cosa cerchi"><button data-gruppo="scarpe" aria-pressed="true">Scarpe</button><button data-gruppo="vestiti" aria-pressed="false">Vestiti</button></div>
+  <div class="ruota"><button class="freccia" data-passo="-1" aria-label="Taglia precedente">${icona("destra")}</button><div class="nastro" tabindex="0" role="group" aria-label="Scorri le taglie"></div><button class="freccia" data-passo="1" aria-label="Taglia successiva">${icona("destra")}</button></div>
+  <div class="ruota-foto"></div><a class="azione" aria-live="polite"></a></div>`;
+let ruotaScelta = {}; // ricorda la taglia quando si torna indietro
+function avviaRuota(dove) {
+  const nastro = dove.querySelector(".nastro"), vai = dove.querySelector(".apertura > .azione"), quadro = dove.querySelector(".ruota-foto");
+  let voci = [], ora = -1;
+  const centra = (i, dolce = true) => { const b = voci[Math.max(0, Math.min(voci.length - 1, i))]; if (b) nastro.scrollTo({left: b.offsetLeft + b.offsetWidth / 2 - nastro.clientWidth / 2, behavior: dolce && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant"}); };
+  const guarda = () => {
+    if (!voci.length || !nastro.clientWidth) return;
+    const meta = nastro.scrollLeft + nastro.clientWidth / 2;
+    let i = 0, min = Infinity;
+    voci.forEach((b, k) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - meta); b.style.setProperty("--k", Math.max(0, 1 - d / b.offsetWidth).toFixed(3)); if (d < min) { min = d; i = k; } });
+    if (i === ora) return;
+    ora = i; const n = voci[i].dataset.numero, r = inTaglia(n);
+    voci.forEach((b, k) => b.setAttribute("aria-pressed", k === i)); ruotaScelta.numero = n;
+    vai.href = indirizzo({taglia: n}); vai.textContent = `Guarda ${quanti(r.length)}`;
+    quadro.innerHTML = [...r].sort((a, b) => debole(a) - debole(b)).slice(0, 4).map(p => `<button class="foto-taglia" data-id="${p.id}" aria-label="${titolo(p)}"><img src="${indirizzoFoto(p)}" alt="" width="640" height="640"></button>`).join("");
+  };
+  const riempi = g => {
+    const t = gruppi()[g], prima = t.includes(ruotaScelta.numero) ? ruotaScelta.numero : piuFornita(t); ora = -1; ruotaScelta.gruppo = g;
+    dove.querySelectorAll("[data-gruppo]").forEach(x => x.setAttribute("aria-pressed", x.dataset.gruppo === g));
+    nastro.innerHTML = t.map(n => `<button class="forte" data-numero="${n}">${n}</button>`).join("");
+    voci = [...nastro.children]; voci.forEach((b, i) => b.addEventListener("click", () => centra(i)));
+    centra(t.indexOf(prima), false); guarda();
+    if (!t.length) { quadro.innerHTML = ""; vai.href = "#/catalogo"; vai.textContent = "Guarda il catalogo"; }
+  };
+  nastro.addEventListener("scroll", () => requestAnimationFrame(guarda), {passive: true});
+  nastro.addEventListener("keydown", e => { const p = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (p) { e.preventDefault(); centra(ora + p); } });
+  dove.querySelectorAll("[data-passo]").forEach(b => b.addEventListener("click", () => centra(ora + +b.dataset.passo)));
+  dove.querySelectorAll("[data-gruppo]").forEach(b => b.addEventListener("click", () => riempi(b.dataset.gruppo)));
+  riempi(ruotaScelta.gruppo || (gruppi().scarpe.length ? "scarpe" : "vestiti"));
+  // se il telefono viene girato, la taglia scelta resta al centro
+  let largo = nastro.clientWidth;
+  new ResizeObserver(() => { if (nastro.clientWidth && nastro.clientWidth !== largo) { largo = nastro.clientWidth; centra(ora, false); } }).observe(nastro);
+}
+
 function disegnaInizio() {
-  const vivi = PRODOTTI.filter(p => !p.venduto), top = IN_APERTURA.map(trova).find(p => p && !p.venduto) || vivi.find(p => !debole(p)) || vivi[0];
   const negozio = (k, classe, testo) => `<a class="${classe}" href="${indirizzo({lato: k})}"><svg aria-hidden="true"><use href="#stelle"/></svg><h2 class="forte">${LATI[k][0]}</h2><p>${testo}</p><span class="azione">Vedi ${LATI[k][0]}</span></a>`;
-  $("#inizio").innerHTML = `<div class="apertura nero"><div class="testo"><svg class="stellone" aria-hidden="true"><use href="#stelle"/></svg><h1 class="forte">Che numero porti?</h1><p>Scegli la taglia e guarda cosa c'è adesso.</p>
-      <div class="numeri" role="group" aria-label="Taglie disponibili">${taglie().map(n => `<a class="taglia" href="${indirizzo({taglia: n})}">${n}</a>`).join("")}</div></div>
-      ${top ? `<button class="primo-piano" data-id="${top.id}"><img src="${indirizzoFoto(top)}" alt="" width="720" height="720"><span><b>${titolo(top)}</b>${[misura(top), top.prezzo ? euro(top) : ""].filter(Boolean).join(", ")}</span></button>` : ""}</div>
+  $("#inizio").innerHTML = `${RUOTA}
     ${fila("Sneaker nuove", p => p.lato === "archive" && p.tipo === "scarpe" && nuovo(p), {lato: "archive", tipo: "scarpe", stato: "nuovo"}, true)}
     ${fila("Sneaker usate", p => p.lato === "archive" && p.tipo === "scarpe" && p.cond && !nuovo(p), {lato: "archive", tipo: "scarpe", stato: "usato"})}
     <section class="blocco largo-max" aria-label="I due negozi"><div class="negozi">${negozio("archive", "nero", "Sneaker usate e nuove, da Bergamo.")}${negozio("resell", "", "Vestiti, borse e accessori, da Milano.")}</div></section>
@@ -95,6 +143,7 @@ function disegnaInizio() {
       <li><b>Scegli</b><span>Apri un articolo, o salvane più di uno nella lista con il cuore.</span></li>
       <li><b>Scrivi</b><span>Il messaggio WhatsApp è già pronto con modello, taglia e prezzo.</span></li>
       <li><b>Ricevi</b><span>Spedizione in tutto il mondo, oppure ritiro a mano: Archive a Bergamo, Resell a Milano.</span></li></ol></section>`;
+  avviaRuota($("#inizio"));
 }
 
 function disegna() {
@@ -103,7 +152,7 @@ function disegna() {
   if (!v.catalogo) disegnaInizio();
   else {
     const r = filtrati(), n = attivi();
-    $("#titolo-catalogo").textContent = v.taglia ? `Taglia ${v.taglia}` : v.marca || (v.lato ? LATI[v.lato][0] : TIPI[v.tipo] || (cercando ? "Cerca" : "Tutto"));
+    $("#titolo-catalogo").textContent = v.taglia ? `Taglia ${v.taglia}` : v.marca || (v.lato ? LATI[v.lato][0] : TIPI[v.tipo] || (cercando || v.cerca ? "Cerca" : "Tutto"));
     const insegna = v.lato && !v.taglia && !v.marca; // il nome del negozio in grande, Archive su nero
     $("#titolo-catalogo").className = insegna ? "forte" : ""; $("#capo-catalogo").className = "capo-catalogo" + (insegna ? " negozio" : "") + (v.lato === "archive" && insegna ? " nero" : "");
     const nomi = {taglia: "Taglia " + v.taglia, tipo: TIPI[v.tipo], marca: v.marca, stato: v.stato === "nuovo" ? "Nuovo" : "Usato"};
@@ -111,10 +160,10 @@ function disegna() {
     $("#esito").textContent = r.length === 1 ? "1 articolo" : `${r.length} articoli`;
     $("#cerca").hidden = !cercando && !v.cerca;
     if ($("#cerca").value !== v.cerca && document.activeElement !== $("#cerca")) $("#cerca").value = v.cerca;
-    $("#ordine").value = v.ordine; $("#ordine-nome").textContent = v.ordine ? {su: "Prezzo più basso", giu: "Prezzo più alto"}[v.ordine] : "Ordina";
+    $("#ordine-nome").textContent = v.ordine ? ORDINI[v.ordine] : "Ordina";
     $("#n-filtri").textContent = n; $("#n-filtri").hidden = !n;
     $("#griglia").innerHTML = r.map((p, i) => carta(p, i < 4)).join("");
-    $("#vuoto").hidden = r.length > 0; $("#azzera").hidden = !n && !v.cerca;
+    $("#vuoto").hidden = r.length > 0; $("#azzera").hidden = !n && !v.cerca && !v.lato; $("#azzera").textContent = n ? "Togli i filtri" : "Vedi tutto";
     $("#avvisami").href = linkWa(`Ciao! Cerco: ${[v.cerca, v.marca, TIPI[v.tipo], v.taglia && "taglia " + v.taglia].filter(Boolean).join(", ")}. Mi scrivi se arriva?`);
   }
   document.querySelectorAll(".testa nav a").forEach(l => { const u = new URLSearchParams(l.hash.split("?")[1]), [c, x] = [...u][0]; v.catalogo && v[c] === x ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current"); });
@@ -122,11 +171,10 @@ function disegna() {
 }
 
 function aggiornaLista() {
-  const n = lista.filter(id => trova(id) && !trova(id).venduto).length, tutti = lista.filter(trova).length;
+  const tutti = lista.filter(trova).length;
   document.querySelectorAll(".salva").forEach(b => b.setAttribute("aria-pressed", lista.includes(b.dataset.salva)));
   $("#n-lista").textContent = tutti; $("#n-lista").hidden = !tutti;
-  $("#barra-wa").hidden = !n; document.body.classList.toggle("con-barra", n > 0); // la barra compare solo se hai scelto qualcosa
-  for (const w of ["#wa-fisso", "#wa-testa", "#wa-piede"]) $(w).href = linkWa(msgLista()); $("#wa-fisso span").textContent = scriviPer(n);
+  for (const w of ["#wa-testa", "#wa-piede"]) $(w).href = linkWa(msgLista());
 }
 
 /* ---------- Finestre: scheda, lista, menu, filtri ---------- */
@@ -185,6 +233,15 @@ function disegnaFiltri() {
   d.parentElement.scrollTop = su;
 }
 
+// Ordina: sul telefono sale dal basso, sul computer si apre sotto al pulsante
+const ORDINI = {"": "In evidenza", su: "Prezzo più basso", giu: "Prezzo più alto"};
+function apriOrdina() {
+  $("#ordina-dentro").innerHTML = `<h2>Ordina per</h2>${Object.entries(ORDINI).map(([k, n]) => `<button data-ordine="${k}" aria-pressed="${v.ordine === k}">${n}${icona("spunta")}</button>`).join("")}`;
+  apri("#ordina");
+  const r = $("#apri-ordina").getBoundingClientRect(), d = $("#ordina").style;
+  d.setProperty("--su", r.bottom + 8 + "px"); d.setProperty("--destra", document.documentElement.clientWidth - r.right + "px");
+}
+
 /* ---------- Tocchi ---------- */
 let cercando = false;
 const pulito = {taglia: "", tipo: "", marca: "", stato: "", cerca: ""};
@@ -205,18 +262,20 @@ document.addEventListener("click", e => {
   else if ("chiudi" in d) chiudiTutto();
   else if (b.id === "apri-menu") { disegnaMenu(); apri("#menu"); }
   else if (b.id === "apri-lista") { disegnaLista(); apri("#lista"); }
+  else if (b.id === "apri-ordina") apriOrdina();
+  else if ("ordine" in d) { cambia({ordine: d.ordine}); chiudiTutto(); }
   else if (b.id === "apri-filtri") { disegnaFiltri(); apri("#filtri"); }
   else if (b.id === "togli-filtri") { cambia(pulito); disegnaFiltri(); }
-  else if (b.id === "azzera") { $("#cerca").value = ""; cambia(pulito); }
+  else if (b.id === "azzera") { $("#cerca").value = ""; cercando = false; cambia({...pulito, lato: ""}); }
   else if (b.id === "apri-cerca") {
     cercando = true;
     if (!v.catalogo) { history.pushState(null, "", "#/catalogo"); qui = location.hash; leggi(); }
-    disegna(); scrollTo({top: 0, behavior: "instant"}); $("#cerca").focus();
+    cambia({...pulito, lato: "", cerca: v.cerca}); // si cerca sempre in tutto il catalogo, non solo nella sezione aperta
+    scrollTo({top: 0, behavior: "instant"}); $("#cerca").focus();
   }
 });
 $("#cerca").addEventListener("input", e => cambia({cerca: e.target.value.trim()}));
 $("#cerca").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
-$("#ordine").addEventListener("change", e => cambia({ordine: e.target.value}));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("cancel", e => { e.preventDefault(); chiudiTutto(); }));
 
 // Ricorda dove eri nella pagina quando torni indietro; una pagina nuova parte dall'alto

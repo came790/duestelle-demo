@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&display=swap">
-<link rel="stylesheet" href="negozio.css?v=1">
+<link rel="stylesheet" href="negozio.css?v=4">
 </head>
 <body data-lato="tutto">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -22,6 +22,7 @@
   <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-filtri" viewBox="0 0 24 24"><path d="M3.5 8h9M17.5 8h3M3.5 16h3M11.5 16h9"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></symbol>
   <symbol id="i-giu" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-spunta" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-destra" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
 </svg>
 <a class="salta" href="#contenuto">Vai al catalogo</a>
@@ -44,7 +45,7 @@
     <div class="largo-max"><input id="cerca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Marca o modello" aria-label="Cerca marca o modello" hidden></div>
     <div class="comandi"><div class="largo-max">
       <button class="pillola" id="apri-filtri"><svg class="ico" aria-hidden="true"><use href="#i-filtri"/></svg>Filtri<b id="n-filtri" hidden></b></button>
-      <label class="pillola"><span id="ordine-nome">Ordina</span><svg class="ico" aria-hidden="true"><use href="#i-giu"/></svg><select id="ordine" aria-label="Ordina"><option value="">In evidenza</option><option value="su">Prezzo dal più basso</option><option value="giu">Prezzo dal più alto</option></select></label>
+      <button class="pillola" id="apri-ordina" aria-haspopup="dialog"><span id="ordine-nome">Ordina</span><svg class="ico" aria-hidden="true"><use href="#i-giu"/></svg></button>
     </div></div>
     <div class="largo-max">
       <div class="scelti" id="scelti" role="group" aria-label="Filtri scelti"></div>
@@ -63,14 +64,13 @@
   <p class="nota">Anteprima dimostrativa. Prezzi e disponibilità presi dalle storie in evidenza, da confermare.</p>
 </div></footer>
 
-<div class="barra-wa" id="barra-wa" hidden><a class="azione verde" id="wa-fisso" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg><span></span></a></div>
-
 <dialog id="scheda" aria-labelledby="scheda-nome"><div id="scheda-dentro"></div></dialog>
 <dialog id="lista" aria-labelledby="lista-titolo"><div id="lista-dentro"></div></dialog>
 <dialog id="menu" aria-label="Menu"><div id="menu-dentro"></div></dialog>
 <dialog id="filtri" aria-label="Filtri"><div id="filtri-dentro"></div></dialog>
-<script src="prodotti.js?v=2"></script>
+<dialog id="ordina" aria-label="Ordina gli articoli"><div id="ordina-dentro"></div></dialog>
+<script src="prodotti.js?v=3"></script>
 <script src="modifiche.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

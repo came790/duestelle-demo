@@ -77,9 +77,8 @@ const PRODOTTI = [
   {id:"r31",lato:"resell",tipo:"abbigliamento",marca:"Fendi",nome:"Pantaloni FF neri",numeri:[]}
 ];
 
-// Foto principali ritagliate e centrate su fondo chiaro: stanno in foto/chiare/. L'originale resta nella scheda.
-// Per tornare alla foto normale di un articolo basta aggiungere il suo codice qui sotto.
-const SENZA_RITAGLIO = ["a29", "r29", "r31"];
-const RITAGLIATE = new Set(PRODOTTI.map(p => p.id).filter(id => !SENZA_RITAGLIO.includes(id)));
-// Articoli tagliati, dentro la scatola o con altro nell'inquadratura: nella prima pagina vanno in fondo alle file.
-const FOTO_DA_RIFARE = ["a02", "a04", "a05", "a18", "a20", "a21", "a22", "a29", "r06", "r10", "r25", "r26", "r29", "r31"];
+// Il sito usa le foto originali. Quelle ritagliate restano in foto/chiare/ ma sono spente:
+// per usarne una basta scrivere qui il codice dell'articolo, per esempio ["a01"].
+const RITAGLIATE = new Set([]);
+// Foto meno chiare (oggetto coperto o due foto in una): nel catalogo e nella prima pagina vanno in fondo.
+const FOTO_DA_RIFARE = ["a02", "r06", "r10", "r25", "r26", "r31"];
