@@ -43,7 +43,7 @@ async function caricaFoto() {
 
 // Indirizzo della foto numero i (da 1) di un articolo
 function indirizzoFoto(p, i = 1) {
-  if (!p.immagini) return `foto/${p.id}${i > 1 ? "-" + i : ""}.webp`;
+  if (!p.immagini) return i === 1 && RITAGLIATE.has(p.id) ? `foto/chiare/${p.id}.jpg` : `foto/${p.id}${i > 1 ? "-" + i : ""}.webp`;
   const f = p.immagini[i - 1];
   return !f ? SENZA_FOTO : f.startsWith("db:") ? FOTO_LOCALI[f] || SENZA_FOTO : f;
 }

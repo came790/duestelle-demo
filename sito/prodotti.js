@@ -2,7 +2,7 @@
 // lato: "archive" o "resell" · tipo: "scarpe", "abbigliamento", "accessori"
 // numeri: tutte le taglie sotto cui deve comparire nella ricerca (anche quelle in cui "veste")
 const CONTATTI = {
-  whatsapp: "",                       // es. "393331234567": se compilato, i messaggi partono da WhatsApp
+  whatsapp: "393922546093",           // numero di Fede, con 39 davanti e senza spazi
   archive: "duestelle_archive",
   resell: "duestelle_resell"
 };
@@ -76,3 +76,10 @@ const PRODOTTI = [
   {id:"r34",lato:"resell",tipo:"abbigliamento",marca:"Fendi",nome:"Bermuda FF nere",numeri:[]},
   {id:"r31",lato:"resell",tipo:"abbigliamento",marca:"Fendi",nome:"Pantaloni FF neri",numeri:[]}
 ];
+
+// Foto principali ritagliate e centrate su fondo chiaro: stanno in foto/chiare/. L'originale resta nella scheda.
+// Per tornare alla foto normale di un articolo basta aggiungere il suo codice qui sotto.
+const SENZA_RITAGLIO = ["a29", "r29", "r31"];
+const RITAGLIATE = new Set(PRODOTTI.map(p => p.id).filter(id => !SENZA_RITAGLIO.includes(id)));
+// Articoli tagliati, dentro la scatola o con altro nell'inquadratura: nella prima pagina vanno in fondo alle file.
+const FOTO_DA_RIFARE = ["a02", "a04", "a05", "a18", "a20", "a21", "a22", "a29", "r06", "r10", "r25", "r26", "r29", "r31"];

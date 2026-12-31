@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>DueStelle: sneaker e vestiti disponibili</title>
 <meta name="description" content="Il catalogo DueStelle. Scegli la taglia, guarda cosa c'è e scrivi.">
@@ -10,65 +10,67 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="negozio.css?v=1">
 </head>
 <body data-lato="tutto">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="stelle" viewBox="55 62 1200 1000"><path d="M315 70 443 370 750 202 432 602 316 355 218 778 340 623 588 708 627 802 355 695 85 1035 180 628 62 580 213 497Z"/><path d="M806 76 953 367 1248 178 957 600 827 358 755 787 866 626 1120 694 1165 785 887 697 640 1053 708 640 585 603 735 510Z"/></symbol></svg>
-<a class="salta" href="#catalogo">Vai al catalogo</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="stelle" viewBox="55 62 1200 1000"><path d="M315 70 443 370 750 202 432 602 316 355 218 778 340 623 588 708 627 802 355 695 85 1035 180 628 62 580 213 497Z"/><path d="M806 76 953 367 1248 178 957 600 827 358 755 787 866 626 1120 694 1165 785 887 697 640 1053 708 640 585 603 735 510Z"/></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 3.2 3.1z"/><path fill="currentColor" d="M9 8.3c0 3.6 3.1 6.7 6.7 6.7l.6-1.9-2.1-1-1 .9c-1-.5-1.7-1.2-2.2-2.2l.9-1-1-2.1z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></symbol>
+  <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-cuore" viewBox="0 0 24 24"><path d="M12 20.2 4.6 12.8a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></symbol>
+  <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-filtri" viewBox="0 0 24 24"><path d="M3.5 8h9M17.5 8h3M3.5 16h3M11.5 16h9"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></symbol>
+  <symbol id="i-giu" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-destra" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+</svg>
+<a class="salta" href="#contenuto">Vai al catalogo</a>
 
-<header class="testa">
-  <a class="marchio" href="#" id="home" aria-label="DueStelle, torna all'inizio"><svg><use href="#stelle"/></svg><span>DueStelle</span></a>
-  <div class="lati" role="group" aria-label="Scegli il negozio">
-    <button data-vai="tutto" aria-pressed="true">Tutto</button>
-    <button data-vai="archive" aria-pressed="false">Archive</button>
-    <button data-vai="resell" aria-pressed="false">Resell</button>
+<header class="testa"><div class="largo-max">
+  <a class="marchio" href="#/" aria-label="DueStelle, torna all'inizio"><svg aria-hidden="true"><use href="#stelle"/></svg><span>DueStelle</span></a>
+  <nav aria-label="Sezioni"><a href="#/catalogo?lato=archive">Archive</a><a href="#/catalogo?lato=resell">Resell</a><a href="#/catalogo?tipo=scarpe">Scarpe</a><a href="#/catalogo?tipo=abbigliamento">Abbigliamento</a><a href="#/catalogo?tipo=accessori">Borse e accessori</a></nav>
+  <div class="strumenti">
+    <button class="icona" id="apri-cerca" aria-label="Cerca"><svg class="ico" aria-hidden="true"><use href="#i-cerca"/></svg><span class="parola">Cerca</span></button>
+    <a class="icona" id="wa-testa" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg></a>
+    <button class="icona" id="apri-lista" aria-label="La tua lista"><svg class="ico" aria-hidden="true"><use href="#i-cuore"/></svg><b id="n-lista" hidden></b></button>
+    <button class="icona" id="apri-menu" aria-label="Menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </div>
-  <button class="apri-lista" id="apri-lista">Lista <b id="n-lista">0</b></button>
-</header>
+</div></header>
 
-<main>
-  <section class="apertura">
-    <svg class="stellone" aria-hidden="true"><use href="#stelle"/></svg>
-    <h1>Che numero porti?</h1>
-    <div class="numeri" id="numeri" role="group" aria-label="Taglie disponibili"></div>
-    <p class="lato-info" id="lato-info"></p>
-  </section>
-
-  <section id="catalogo" aria-label="Catalogo">
-    <div class="filtri">
-      <input id="cerca" type="search" placeholder="Cerca un modello" aria-label="Cerca un modello">
-      <select id="tipo" aria-label="Tipo"><option value="">Tutti i tipi</option><option value="scarpe">Scarpe</option><option value="abbigliamento">Abbigliamento</option><option value="accessori">Borse e accessori</option></select>
-      <select id="marca" aria-label="Marca"></select>
-      <select id="stato" aria-label="Condizioni"><option value="">Nuovo e usato</option><option value="nuovo">Solo nuovo</option><option value="usato">Solo usato</option></select>
-      <select id="ordine" aria-label="Ordina"><option value="">Ordine del negozio</option><option value="su">Prezzo dal più basso</option><option value="giu">Prezzo dal più alto</option></select>
+<main id="contenuto" tabindex="-1">
+  <div id="inizio"></div>
+  <section id="catalogo" aria-label="Catalogo" hidden>
+    <div class="capo-catalogo" id="capo-catalogo"><svg aria-hidden="true"><use href="#stelle"/></svg><div class="largo-max"><h1 id="titolo-catalogo"></h1><p id="esito" aria-live="polite"></p></div></div>
+    <div class="largo-max"><input id="cerca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Marca o modello" aria-label="Cerca marca o modello" hidden></div>
+    <div class="comandi"><div class="largo-max">
+      <button class="pillola" id="apri-filtri"><svg class="ico" aria-hidden="true"><use href="#i-filtri"/></svg>Filtri<b id="n-filtri" hidden></b></button>
+      <label class="pillola"><span id="ordine-nome">Ordina</span><svg class="ico" aria-hidden="true"><use href="#i-giu"/></svg><select id="ordine" aria-label="Ordina"><option value="">In evidenza</option><option value="su">Prezzo dal più basso</option><option value="giu">Prezzo dal più alto</option></select></label>
+    </div></div>
+    <div class="largo-max">
+      <div class="scelti" id="scelti" role="group" aria-label="Filtri scelti"></div>
+      <div class="griglia" id="griglia"></div>
+      <div class="vuoto" id="vuoto" hidden><p>Con questa ricerca non c'è niente.</p><button class="azione" id="azzera">Togli i filtri</button><a class="azione sec" id="avvisami" target="_blank" rel="noopener">Chiedi se arriva</a></div>
     </div>
-    <div class="esito"><p id="esito" aria-live="polite"></p><button id="azzera" hidden>Togli i filtri</button></div>
-    <div class="griglia" id="griglia"></div>
-    <div class="vuoto" id="vuoto" hidden><p>Con questi filtri non c'è niente.</p><button class="azione" id="avvisami">Chiedi se arriva</button></div>
-  </section>
-
-  <section class="come">
-    <h2>Come si compra</h2>
-    <ol>
-      <li><b>Scegli</b> Tocca un articolo, oppure mettine più di uno nella lista.</li>
-      <li><b>Scrivi</b> Il messaggio è già pronto con modello, taglia e prezzo.</li>
-      <li><b>Ricevi</b> Spedizione in tutto il mondo, oppure ritiro a mano: Archive a Bergamo, Resell a Milano.</li>
-    </ol>
   </section>
 </main>
 
-<footer>
-  <svg aria-hidden="true"><use href="#stelle"/></svg>
-  <p>Prodotti autentici al 100%. Compra, vendi, scambia.</p>
-  <p><a href="https://www.instagram.com/duestelle_archive/" target="_blank" rel="noopener">@duestelle_archive</a> <a href="https://www.instagram.com/duestelle_resell/" target="_blank" rel="noopener">@duestelle_resell</a></p>
+<footer class="nero"><div class="largo-max">
+  <div class="colonne">
+    <div><h3>Catalogo</h3><ul><li><a href="#/catalogo?lato=archive">Archive, Bergamo</a></li><li><a href="#/catalogo?lato=resell">Resell, Milano</a></li><li><a href="#/catalogo">Tutti gli articoli</a></li></ul></div>
+    <div><h3>Contatti</h3><ul><li><a id="wa-piede" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.instagram.com/duestelle_archive/" target="_blank" rel="noopener">@duestelle_archive</a></li><li><a href="https://www.instagram.com/duestelle_resell/" target="_blank" rel="noopener">@duestelle_resell</a></li></ul></div>
+    <div><h3>DueStelle</h3><p class="tenue">Prodotti autentici al 100%. Compra, vendi, scambia.</p></div>
+  </div>
   <p class="nota">Anteprima dimostrativa. Prezzi e disponibilità presi dalle storie in evidenza, da confermare.</p>
-</footer>
+</div></footer>
+
+<div class="barra-wa" id="barra-wa" hidden><a class="azione verde" id="wa-fisso" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#wa"/></svg><span></span></a></div>
 
 <dialog id="scheda" aria-labelledby="scheda-nome"><div id="scheda-dentro"></div></dialog>
 <dialog id="lista" aria-labelledby="lista-titolo"><div id="lista-dentro"></div></dialog>
-<div id="avviso" role="status"></div>
-<script src="prodotti.js"></script>
-<script src="modifiche.js"></script>
-<script src="app.js"></script>
+<dialog id="menu" aria-label="Menu"><div id="menu-dentro"></div></dialog>
+<dialog id="filtri" aria-label="Filtri"><div id="filtri-dentro"></div></dialog>
+<script src="prodotti.js?v=2"></script>
+<script src="modifiche.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
